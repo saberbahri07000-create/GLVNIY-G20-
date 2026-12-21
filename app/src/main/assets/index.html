@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GLVNIY G20</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --purple: #7e57c2;
+      --purple-dark: #5e35b1;
+      --purple-soft: #ede7f6;
+      --text: #18181b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 12px 14px 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .status-pill {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .bat-badge {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .screen { display: none; padding: 8px 14px 16px; }
+    .screen.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .card h3 { margin: 6px 0 4px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0 14px;
+    }
+    .gauge-ring {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: conic-gradient(#2563eb 0deg 60deg, #16a34a 60deg 180deg, #eab308 180deg 260deg, #dc2626 260deg 360deg);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .gauge-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      font-size: 48px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .scale-labels {
+      width: 220px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      padding: 13px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1.5px solid var(--purple);
+      cursor: pointer;
+    }
+    .btn-outline { background: var(--card); color: var(--purple); }
+    .btn-solid { background: var(--purple); color: #fff; }
+    .color-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #16a34a 45%, #eab308 72%, #dc2626);
+      margin: 10px 0;
+    }
+    canvas {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: block;
+    }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+    .opt {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: center;
+      font-weight: 600;
+      background: var(--card);
+      cursor: pointer;
+    }
+    .opt.active { border-color: var(--green); color: var(--green); background: #f0fdf4; }
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      background: var(--card);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .stepper button {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--purple-soft);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .mode-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { border-color: var(--purple); color: var(--purple); background: var(--purple-soft); }
+    .records-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .rec-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 66px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 20;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--purple); font-weight: 700; }
+    .device-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="status-pill">
+      <span id="btStatus">BT: Disconnected (HC-05)</span>
+      <span class="bat-badge" id="batLevel">39%</span>
+    </div>
+    <button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+  </div>
+
+  <!-- 1. Scan / Home -->
+  <section id="scr-scan" class="screen active">
+    <div class="card" onclick="openScanSettings()">
+      <strong>3D Scan</strong>
+      <p>Detect buried objects, structures and anomalies with underground imaging.</p>
+    </div>
+    <div class="card" onclick="showScreen('live')">
+      <strong>Live Graphic</strong>
+      <p>Shows underground signals live in waterfall view.</p>
+    </div>
+    <div class="card" onclick="showScreen('point')">
+      <strong>Point Detection</strong>
+      <p>Measures precisely at your chosen point from -130 to +130.</p>
+    </div>
+    <div class="warn"><strong>Information:</strong> Keep your device upright during use and take even steps.</div>
+  </section>
+
+  <!-- 2. Point Detection -->
+  <section id="scr-point" class="screen">
+    <div class="card">
+      <strong>Point Detection</strong>
+      <div class="gauge-wrap">
+        <div class="gauge-ring">
+          <div class="gauge-inner" id="pointValue">0</div>
+        </div>
+        <div class="scale-labels">
+          <span style="color:#2563eb">-130</span>
+          <span style="color:#dc2626">+130</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+        <span>THRESHOLD</span>
+        <span id="thLabel">10 / 60</span>
+      </div>
+      <input type="range" id="thSlider" min="1" max="60" value="10" style="width:100%;margin:8px 0;" oninput="updateThreshold(this.value)" />
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="resetSignal()">Reset</button>
+        <button class="btn btn-solid" id="stopBtn" onclick="toggleStream()">Stop</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Live Scan -->
+  <section id="scr-live" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Live Scan</strong>
+        <span style="font-size:24px;font-weight:800;" id="liveValue">0</span>
+      </div>
+      <div class="color-bar"></div>
+      <canvas id="liveCanvas" height="260"></canvas>
+      <div class="row-2">
+        <button class="btn btn-outline" onclick="resetSignal()">Reset</button>
+        <button class="btn btn-solid" onclick="toggleStream()">Pause / Resume</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 3D Scan Settings -->
+  <section id="scr-settings3d" class="screen">
+    <div class="card">
+      <div class="warn" style="margin-bottom:12px;"><strong>!</strong> Don't forget to calibrate!</div>
+      <div style="font-size:13px;font-weight:700;">Scan mode:</div>
+      <div class="option-grid">
+        <div class="opt" id="modeAuto" onclick="pickOpt('scanMode','Automatic',this)">Automatic</div>
+        <div class="opt active" id="modeManual" onclick="pickOpt('scanMode','Manual',this)">Manual</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;">Starting direction:</div>
+      <div class="option-grid">
+        <div class="opt active" onclick="pickOpt('dir','Left',this)">Left</div>
+        <div class="opt" onclick="pickOpt('dir','Right',this)">Right</div>
+      </div>
+      <div style="font-size:13px;font-weight:700;">Scan type:</div>
+      <div class="option-grid">
+        <div class="opt active" onclick="pickOpt('type','Zigzag',this)">Zigzag</div>
+        <div class="opt" onclick="pickOpt('type','Parallel',this)">Parallel</div>
