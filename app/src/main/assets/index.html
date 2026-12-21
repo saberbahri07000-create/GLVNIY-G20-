@@ -6,207 +6,237 @@
   <title>GLVNIY G20</title>
   <style>
     :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --purple: #7e57c2;
-      --purple-dark: #5e35b1;
-      --purple-soft: #ede7f6;
-      --text: #18181b;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --green: #16a34a;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
+      --bg: #1e0b36;
+      --bg-grad: radial-gradient(circle at top right, #3a1868, #19082e 65%);
+      --card: #321659;
+      --card-border: #562b94;
+      --accent: #a78bfa;
+      --accent-dark: #7c3aed;
+      --red: #dc2626;
+      --green: #22c55e;
+      --text: #f5f3ff;
+      --muted: #c4b5fd;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Roboto, sans-serif;
-      background: var(--bg);
+      background: var(--bg-grad);
       color: var(--text);
-      padding-bottom: 78px;
+      min-height: 100vh;
+      padding-bottom: 76px;
     }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      padding: 12px 14px 8px;
+      padding: 14px 14px 8px;
       display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .status-pill {
-      flex: 1;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-weight: 600;
-      font-size: 14px;
+      align-items: center;
+      gap: 8px;
     }
-    .bat-badge {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-      border-radius: 8px;
-      padding: 2px 8px;
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .status-pill {
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
       font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-    .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-size: 18px;
-      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
     }
     .screen { display: none; padding: 8px 14px 16px; }
     .screen.active { display: block; }
-    .card {
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .tile {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--card-border);
       border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-    .card h3 { margin: 6px 0 4px; font-size: 18px; }
-    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
-    .warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.4;
-    }
-    .gauge-wrap {
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 10px 0 14px;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text);
     }
+    .tile:active { transform: scale(0.97); }
+    .tile svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tile-title { font-weight: 800; font-size: 14px; letter-spacing: 0.4px; }
+    .tile-sub { font-size: 11px; color: var(--muted); }
+    .bt-bar {
+      width: 64px;
+      height: 4px;
+      border-radius: 99px;
+      background: #475569;
+    }
+    .bt-bar.on { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .stepper-label { font-size: 15px; font-weight: 700; color: var(--text); }
+    .stepper-ctrl { display: flex; align-items: center; gap: 10px; }
+    .step-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: #a78bfa;
+      color: #1e0b36;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .step-val {
+      min-width: 32px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .radio-matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .radio-col { display: flex; flex-direction: column; gap: 10px; }
+    .r-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .r-opt.active { color: #fff; }
+    .r-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .r-opt.active .r-dot::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .r-opt svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .btn-start {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-start:active { transform: scale(0.98); }
+    .btn {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-solid { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+    .btn-outline { background: transparent; color: #fff; }
+    .gauge-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; }
     .gauge-ring {
-      width: 220px;
-      height: 220px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
       background: conic-gradient(#2563eb 0deg 60deg, #16a34a 60deg 180deg, #eab308 180deg 260deg, #dc2626 260deg 360deg);
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 16px;
     }
     .gauge-inner {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: var(--card);
+      background: var(--bg);
       display: grid;
       place-items: center;
-      font-size: 48px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-    .scale-labels {
-      width: 220px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .btn {
-      padding: 13px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 14px;
-      border: 1.5px solid var(--purple);
-      cursor: pointer;
-    }
-    .btn-outline { background: var(--card); color: var(--purple); }
-    .btn-solid { background: var(--purple); color: #fff; }
-    .color-bar {
-      height: 14px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2563eb, #16a34a 45%, #eab308 72%, #dc2626);
-      margin: 10px 0;
+      font-size: 46px;
+      font-weight: 900;
     }
     canvas {
       width: 100%;
       border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #fff;
+      border: 1px solid var(--card-border);
+      background: #140626;
       display: block;
     }
-    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
-    .opt {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      text-align: center;
-      font-weight: 600;
-      background: var(--card);
-      cursor: pointer;
-    }
-    .opt.active { border-color: var(--green); color: var(--green); background: #f0fdf4; }
-    .stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      background: var(--card);
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-    .stepper button {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--purple-soft);
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .mode-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+    .color-bar {
+      height: 12px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2563eb, #16a34a 45%, #eab308 72%, #dc2626);
       margin: 10px 0;
     }
+    .mode-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
     .mode-btn {
       padding: 8px 4px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      border: 1px solid var(--card-border);
+      background: #230d40;
+      color: var(--muted);
       font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
     }
-    .mode-btn.active { border-color: var(--purple); color: var(--purple); background: var(--purple-soft); }
+    .mode-btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+    .device-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: #240f42;
+      margin-bottom: 8px;
+    }
     .records-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .rec-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #240f42;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
       padding: 10px;
       font-size: 12px;
+      cursor: pointer;
     }
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 66px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
+      height: 64px;
+      background: #1a0830;
+      border-top: 1px solid var(--card-border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       z-index: 20;
@@ -223,101 +253,393 @@
       color: var(--muted);
       cursor: pointer;
     }
-    .nav-item.active { color: var(--purple); font-weight: 700; }
-    .device-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--card);
-      margin-bottom: 8px;
-    }
+    .nav-item.active { color: #fff; font-weight: 800; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="status-pill">
-      <span id="btStatus">BT: Disconnected (HC-05)</span>
-      <span class="bat-badge" id="batLevel">39%</span>
+    <div class="brand">
+      <h1>GLVNIY G20</h1>
+      <small>Device Controller</small>
     </div>
-    <button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+    <div class="status-pill" id="btStatus">BT: Disconnected (GLAVNIY G10)</div>
   </div>
 
-  <!-- 1. Scan / Home -->
+  <!-- Home / Controller Screen -->
   <section id="scr-scan" class="screen active">
-    <div class="card" onclick="openScanSettings()">
-      <strong>3D Scan</strong>
-      <p>Detect buried objects, structures and anomalies with underground imaging.</p>
+    <div class="grid-2">
+      <div class="tile" onclick="showScreen('devices')">
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+        <div class="bt-bar" id="btBar"></div>
+        <div class="tile-title">BLUETOOTH</div>
+      </div>
+      <div class="tile" onclick="quickConnect()">
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/><path d="M18 9a4 4 0 0 1 0 6"/></svg>
+        <div class="tile-title">CONNECT</div>
+        <div class="tile-sub" id="connSub">TAP TO PAIR</div>
+      </div>
     </div>
-    <div class="card" onclick="showScreen('live')">
-      <strong>Live Graphic</strong>
-      <p>Shows underground signals live in waterfall view.</p>
+
+    <div class="panel">
+      <div class="stepper-row">
+        <span class="stepper-label">Step Count</span>
+        <div class="stepper-ctrl">
+          <button class="step-btn" onclick="stepVal('height',-1)">-</button>
+          <span class="step-val" id="valHeight">20</span>
+          <button class="step-btn" onclick="stepVal('height',1)">+</button>
+        </div>
+      </div>
+      <div class="stepper-row">
+        <span class="stepper-label">Column Count</span>
+        <div class="stepper-ctrl">
+          <button class="step-btn" onclick="stepVal('width',-1)">-</button>
+          <span class="step-val" id="valWidth">5</span>
+          <button class="step-btn" onclick="stepVal('width',1)">+</button>
+        </div>
+      </div>
+
+      <div class="radio-matrix">
+        <div class="radio-col">
+          <div class="r-opt active" onclick="pickOpt('type','Parallel',this)">
+            <span class="r-dot"></span>
+            <svg viewBox="0 0 24 24"><path d="M6 20V6m6 14V6m6 14V6M4 8l2-2 2 2m2 0l2-2 2 2m2 0l2-2 2 2"/></svg>
+          </div>
+          <div class="r-opt" onclick="pickOpt('type','Zigzag',this)">
+            <span class="r-dot"></span>
+            <svg viewBox="0 0 24 24"><path d="M6 20V6h6v12h6V6M4 8l2-2 2 2m8-2l2-2 2 2"/></svg>
+          </div>
+        </div>
+
+        <div class="radio-col">
+          <div class="r-opt active" onclick="pickOpt('dir','Left',this)">
+            <span class="r-dot"></span><span>«</span>
+          </div>
+          <div class="r-opt" onclick="pickOpt('dir','Right',this)">
+            <span class="r-dot"></span><span>»</span>
+          </div>
+        </div>
+
+        <div class="radio-col">
+          <div class="r-opt active" onclick="pickOpt('pulse','One Pulse',this)">
+            <span class="r-dot"></span><span>+1 One Pulse</span>
+          </div>
+          <div class="r-opt" onclick="pickOpt('pulse','Automatic',this)">
+            <span class="r-dot"></span><span>A Auto Pulse</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="start3DScan()">
+        <span>⌖</span> Start Scan
+      </button>
     </div>
-    <div class="card" onclick="showScreen('point')">
-      <strong>Point Detection</strong>
-      <p>Measures precisely at your chosen point from -130 to +130.</p>
+
+    <div class="grid-2">
+      <div class="tile" onclick="showScreen('live')">
+        <svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/><path d="M5 21h2m4 0h2m4 0h2"/></svg>
+        <div class="tile-title">LIVE RECORD</div>
+      </div>
+      <div class="tile" onclick="showScreen('point')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <div class="tile-title">SOUND SCAN</div>
+      </div>
     </div>
-    <div class="warn"><strong>Information:</strong> Keep your device upright during use and take even steps.</div>
+
+    <div class="grid-2">
+      <div class="tile" onclick="showScreen('records')">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <div class="tile-title">OPEN FILE</div>
+      </div>
+      <div class="tile" onclick="showScreen('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <div class="tile-title">SETTINGS</div>
+      </div>
+    </div>
   </section>
 
-  <!-- 2. Point Detection -->
+  <!-- Point Detection / Sound Scan -->
   <section id="scr-point" class="screen">
-    <div class="card">
-      <strong>Point Detection</strong>
+    <div class="panel">
+      <strong>SOUND SCAN / Point Detection</strong>
       <div class="gauge-wrap">
-        <div class="gauge-ring">
-          <div class="gauge-inner" id="pointValue">0</div>
-        </div>
-        <div class="scale-labels">
-          <span style="color:#2563eb">-130</span>
-          <span style="color:#dc2626">+130</span>
+        <div class="gauge-ring"><div class="gauge-inner" id="pointValue">0</div></div>
+        <div style="width:210px;display:flex;justify-content:space-between;font-weight:700;margin-top:8px;">
+          <span style="color:#60a5fa">-130</span>
+          <span style="color:#f87171">+130</span>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
-        <span>THRESHOLD</span>
-        <span id="thLabel">10 / 60</span>
-      </div>
-      <input type="range" id="thSlider" min="1" max="60" value="10" style="width:100%;margin:8px 0;" oninput="updateThreshold(this.value)" />
-      <div class="row-2">
+      <div class="grid-2">
         <button class="btn btn-outline" onclick="resetSignal()">Reset</button>
         <button class="btn btn-solid" id="stopBtn" onclick="toggleStream()">Stop</button>
       </div>
     </div>
   </section>
 
-  <!-- 3. Live Scan -->
+  <!-- Live Record -->
   <section id="scr-live" class="screen">
-    <div class="card">
+    <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Live Scan</strong>
+        <strong>LIVE RECORD</strong>
         <span style="font-size:24px;font-weight:800;" id="liveValue">0</span>
       </div>
       <div class="color-bar"></div>
-      <canvas id="liveCanvas" height="260"></canvas>
-      <div class="row-2">
+      <canvas id="liveCanvas" height="250"></canvas>
+      <div class="grid-2" style="margin-top:10px;">
         <button class="btn btn-outline" onclick="resetSignal()">Reset</button>
         <button class="btn btn-solid" onclick="toggleStream()">Pause / Resume</button>
       </div>
     </div>
   </section>
 
-  <!-- 4. 3D Scan Settings -->
-  <section id="scr-settings3d" class="screen">
-    <div class="card">
-      <div class="warn" style="margin-bottom:12px;"><strong>!</strong> Don't forget to calibrate!</div>
-      <div style="font-size:13px;font-weight:700;">Scan mode:</div>
-      <div class="option-grid">
-        <div class="opt" id="modeAuto" onclick="pickOpt('scanMode','Automatic',this)">Automatic</div>
-        <div class="opt active" id="modeManual" onclick="pickOpt('scanMode','Manual',this)">Manual</div>
+  <!-- 3D View -->
+  <section id="scr-view3d" class="screen">
+    <div class="panel">
+      <strong>3D View</strong>
+      <canvas id="gridCanvas" height="260" style="margin-top:10px;"></canvas>
+      <div class="mode-row">
+        <button class="mode-btn active" onclick="setViewMode('3d',this)">3D</button>
+        <button class="mode-btn" onclick="setViewMode('grill',this)">Grill</button>
+        <button class="mode-btn" onclick="setViewMode('numeric',this)">Numeric</button>
+        <button class="mode-btn" onclick="setViewMode('metric',this)">Metric</button>
+        <button class="mode-btn" onclick="setViewMode('interpol',this)">Interpol</button>
       </div>
-      <div style="font-size:13px;font-weight:700;">Starting direction:</div>
-      <div class="option-grid">
-        <div class="opt active" onclick="pickOpt('dir','Left',this)">Left</div>
-        <div class="opt" onclick="pickOpt('dir','Right',this)">Right</div>
+      <div class="grid-2">
+        <button class="btn btn-solid" onclick="saveCurrentRecord()">Save</button>
+        <button class="btn btn-outline" onclick="fillDemoGrid()">Simulate Grid</button>
       </div>
-      <div style="font-size:13px;font-weight:700;">Scan type:</div>
-      <div class="option-grid">
-        <div class="opt active" onclick="pickOpt('type','Zigzag',this)">Zigzag</div>
-        <div class="opt" onclick="pickOpt('type','Parallel',this)">Parallel</div>
+    </div>
+  </section>
+
+  <!-- Records / Open File -->
+  <section id="scr-records" class="screen">
+    <div class="panel">
+      <strong>OPEN FILE / Records</strong>
+      <div class="records-grid" id="recordsList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- Devices -->
+  <section id="scr-devices" class="screen">
+    <div class="panel">
+      <strong>Paired Bluetooth Devices (GLAVNIY G10)</strong>
+      <div id="devicesList" style="margin-top:10px;"></div>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="refreshDevices()">Refresh Paired List</button>
+    </div>
+  </section>
+
+  <!-- Profile & Settings -->
+  <section id="scr-profile" class="screen">
+    <div class="panel">
+      <strong>GLVNIY G20</strong>
+      <p style="color:var(--muted);font-size:13px;">SPP Serial bridge ready for GLAVNIY G10.</p>
+    </div>
+  </section>
+  <section id="scr-settings" class="screen">
+    <div class="panel">
+      <strong>SETTINGS</strong>
+      <p style="color:var(--muted);font-size:13px;">Auto-connect target: GLAVNIY G10</p>
+      <button class="btn btn-solid" style="width:100%;margin-top:10px;" onclick="sendCmd('CAL')">Send Calibrate (CAL)</button>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('profile',this)"><span>👤</span>Profile</button>
+    <button class="nav-item" onclick="showScreen('records',this)"><span>💾</span>Records</button>
+    <button class="nav-item active" onclick="showScreen('scan',this)"><span>📡</span>Scan</button>
+    <button class="nav-item" onclick="showScreen('devices',this)"><span>📶</span>Devices</button>
+    <button class="nav-item" onclick="showScreen('settings',this)"><span>⚙️</span>Settings</button>
+  </nav>
+
+  <script>
+    const state = {
+      streaming: true,
+      value: 0,
+      type: 'Parallel',
+      dir: 'Left',
+      pulse: 'One Pulse',
+      width: 5,
+      height: 20,
+      viewMode: '3d',
+      waterfall: [],
+      grid: []
+    };
+
+    function showScreen(name, el) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('scr-' + name);
+      if (target) target.classList.add('active');
+      if (el) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+      }
+      if (name === 'records') renderRecords();
+      if (name === 'devices') refreshDevices();
+      if (name === 'view3d') drawGrid();
+    }
+
+    function pickOpt(key, val, el) {
+      state[key] = val;
+      el.parentElement.querySelectorAll('.r-opt').forEach(o => o.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function stepVal(key, delta) {
+      state[key] = Math.max(2, Math.min(40, state[key] + delta));
+      document.getElementById(key === 'width' ? 'valWidth' : 'valHeight').textContent = state[key];
+    }
+    function sendCmd(cmd) {
+      if (window.AndroidBT && window.AndroidBT.send) window.AndroidBT.send(cmd + '\n');
+    }
+    function start3DScan() {
+      sendCmd(`SCAN:${state.pulse}:${state.dir}:${state.type}:${state.width}x${state.height}`);
+      fillDemoGrid();
+      showScreen('view3d');
+    }
+    function resetSignal() {
+      state.waterfall = [];
+      applyReading(0);
+    }
+    function toggleStream() {
+      state.streaming = !state.streaming;
+      document.getElementById('stopBtn').textContent = state.streaming ? 'Stop' : 'Start';
+    }
+    function colorForVal(v) {
+      const n = Math.max(-130, Math.min(130, v));
+      if (n < -40) return '#2563eb';
+      if (n < 35) return '#16a34a';
+      if (n < 85) return '#eab308';
+      return '#dc2626';
+    }
+    function applyReading(raw) {
+      const v = Math.max(-130, Math.min(130, Number(raw) || 0));
+      state.value = v;
+      document.getElementById('pointValue').textContent = Math.round(v);
+      document.getElementById('liveValue').textContent = Math.round(v);
+      state.waterfall.unshift(v);
+      if (state.waterfall.length > 60) state.waterfall.pop();
+      drawWaterfall();
+    }
+    function drawWaterfall() {
+      const c = document.getElementById('liveCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      c.width = c.clientWidth || 320;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rowH = c.height / 60;
+      for (let r = 0; r < state.waterfall.length; r++) {
+        const v = state.waterfall[r];
+        const spread = Math.max(12, Math.abs(v) * 0.9);
+        const center = c.width / 2;
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(0, r * rowH, c.width, rowH + 1);
+        const grad = ctx.createLinearGradient(center - spread, 0, center + spread, 0);
+        grad.addColorStop(0, '#16a34a');
+        grad.addColorStop(0.5, colorForVal(v));
+        grad.addColorStop(1, '#16a34a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(center - spread, r * rowH, spread * 2, rowH + 1);
+      }
+    }
+    function fillDemoGrid() {
+      state.grid = [];
+      for (let y = 0; y < state.height; y++) {
+        const row = [];
+        for (let x = 0; x < state.width; x++) {
+          const d = Math.hypot(x - state.width * 0.4, y - state.height * 0.45);
+          row.push(Math.round(Math.max(-130, Math.min(130, 125 * Math.exp(-(d * d) / 6)))));
+        }
+        state.grid.push(row);
+      }
+      drawGrid();
+    }
+    function setViewMode(mode, el) {
+      state.viewMode = mode;
+      el.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      drawGrid();
+    }
+    function drawGrid() {
+      if (!state.grid.length) fillDemoGrid();
+      const c = document.getElementById('gridCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      c.width = c.clientWidth || 320;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const rows = state.grid.length;
+      const cols = state.grid[0].length;
+      const cw = c.width / cols;
+      const ch = c.height / rows;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const v = state.grid[y][x];
+          ctx.fillStyle = colorForVal(v);
+          ctx.fillRect(x * cw, y * ch, cw - (state.viewMode === 'grill' ? 1 : 0), ch - (state.viewMode === 'grill' ? 1 : 0));
+          if (state.viewMode === 'numeric') {
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px sans-serif';
+            ctx.fillText(v, x * cw + 2, y * ch + ch / 2 + 3);
+          }
+        }
+      }
+    }
+    function saveCurrentRecord() {
+      const list = JSON.parse(localStorage.getItem('g20_records') || '[]');
+      list.unshift({ name: 'G20_' + new Date().toLocaleTimeString(), size: state.width + 'x' + state.height, grid: state.grid });
+      localStorage.setItem('g20_records', JSON.stringify(list.slice(0, 20)));
+      alert('Saved to Records');
+    }
+    function renderRecords() {
+      const list = JSON.parse(localStorage.getItem('g20_records') || '[]');
+      const box = document.getElementById('recordsList');
+      if (!list.length) {
+        box.innerHTML = '<p style="color:var(--muted);grid-column:1/-1;">No saved scans yet.</p>';
+        return;
+      }
+      box.innerHTML = list.map((r, i) => `
+        <div class="rec-card" onclick="loadRecord(${i})">
+          <strong>${r.name}</strong>
+          <div style="color:var(--muted);margin-top:4px;">Grid ${r.size}</div>
+        </div>
+      `).join('');
+    }
+    function loadRecord(i) {
+      const list = JSON.parse(localStorage.getItem('g20_records') || '[]');
+      if (!list[i]) return;
+      state.grid = list[i].grid;
+      showScreen('view3d');
+    }
+    function refreshDevices() {
+      const box = document.getElementById('devicesList');
+      let devices = [{ name: 'GLAVNIY G10', address: '00:21:13:00:00:00' }];
+      if (window.AndroidBT && window.AndroidBT.getPairedDevices) {
+        try { devices = JSON.parse(window.AndroidBT.getPairedDevices()); } catch (_) {}
+      }
+      box.innerHTML = devices.map(d => `
+        <div class="device-item">
+          <div><strong>${d.name}</strong><br><small style="color:var(--muted);">${d.address}</small></div>
+          <button class="btn btn-solid" style="padding:8px 14px;" onclick="connectBT('${d.address}','${d.name}')">Connect</button>
+        </div>
+      `).join('');
+    }
+    function quickConnect() {
+      refreshDevices();
+      showScreen('devices');
+    }
+    function connectBT(addr, name) {
+      if (window.AndroidBT && window.AndroidBT.connect) window.AndroidBT.connect(addr);
+      document.getElementById('btStatus').textContent = 'Connected: ' + name;
+      document.getElementById('connSub').textContent = 'CONNECTED';
+      document.getElementById('btBar').classList.add('on');
+    }
+    window.onSerialData = function(line) {
+      const num = parseFloat(String(line).trim());
+      if (!Number.isNaN(num)) applyReading(num);
+    };
+    setInterval(() => {
+      if (!state.streaming) return;
+      if (window.AndroidBT && window.AndroidBT.isConnected && window.AndroidBT.isConnected()) return;
+      applyReading(Math.sin(Date.now() / 600) * 75 + (Math.random() - 0.5) * 20);
+    }, 250);
+    fillDemoGrid();
+  </script>
+</body>
+</html>
