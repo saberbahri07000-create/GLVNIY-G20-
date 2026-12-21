@@ -43,6 +43,9 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      max-width: 58%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
     .screen { display: none; padding: 8px 14px 16px; }
@@ -166,6 +169,18 @@
     }
     .btn-solid { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
     .btn-outline { background: transparent; color: #fff; }
+    .target-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .target-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: #230d40;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .target-chip.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
     .gauge-wrap { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; }
     .gauge-ring {
       width: 210px;
@@ -214,6 +229,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 12px;
       border: 1px solid var(--card-border);
       border-radius: 12px;
@@ -421,24 +437,36 @@
   <!-- Devices -->
   <section id="scr-devices" class="screen">
     <div class="panel">
-      <strong>Paired Bluetooth Devices (GLAVNIY G10)</strong>
+      <strong>Paired Bluetooth Devices</strong>
       <div id="devicesList" style="margin-top:10px;"></div>
       <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="refreshDevices()">Refresh Paired List</button>
     </div>
   </section>
 
-  <!-- Profile & Settings -->
+  <!-- Profile -->
   <section id="scr-profile" class="screen">
     <div class="panel">
       <strong>GLVNIY G20</strong>
-      <p style="color:var(--muted);font-size:13px;">SPP Serial bridge ready for GLAVNIY G10.</p>
+      <p style="color:var(--muted);font-size:13px;">SPP Serial bridge ready for GLAVNIY G10 &amp; Conrad GR-3 Plus.</p>
     </div>
   </section>
+
+  <!-- Settings -->
   <section id="scr-settings" class="screen">
     <div class="panel">
       <strong>SETTINGS</strong>
-      <p style="color:var(--muted);font-size:13px;">Auto-connect target: GLAVNIY G10</p>
-      <button class="btn btn-solid" style="width:100%;margin-top:10px;" onclick="sendCmd('CAL')">Send Calibrate (CAL)</button>
+      <p style="color:var(--muted);font-size:13px;margin:8px 0 4px;">Target device: <span id="targetNameLabel">GLAVNIY G10</span></p>
+      <div class="target-row">
+        <button class="target-chip active" onclick="setTargetFilter('GLAVNIY G10',this)">GLAVNIY G10</button>
+        <button class="target-chip" onclick="setTargetFilter('GR-3 Plus',this)">GR-3 Plus</button>
+        <button class="target-chip" onclick="setTargetFilter('ALL',this)">All Devices</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-solid" id="scanBtBtn" onclick="startNearbyScan()">Scan Nearby BT</button>
+        <button class="btn btn-outline" onclick="sendCmd('CAL')">Send Calibrate (CAL)</button>
+      </div>
+      <div id="nearbyStatus" style="color:var(--muted);font-size:12px;margin-top:8px;">Ready to scan</div>
+      <div id="nearbyList" style="margin-top:10px;"></div>
     </div>
   </section>
 
@@ -460,9 +488,18 @@
       width: 5,
       height: 20,
       viewMode: '3d',
+      targetFilter: 'GLAVNIY G10',
       waterfall: [],
       grid: []
     };
+    let discoveredBt = {};
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    }
+    function jsStr(s) {
+      return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, '');
+    }
 
     function showScreen(name, el) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -596,8 +633,8 @@
       }
       box.innerHTML = list.map((r, i) => `
         <div class="rec-card" onclick="loadRecord(${i})">
-          <strong>${r.name}</strong>
-          <div style="color:var(--muted);margin-top:4px;">Grid ${r.size}</div>
+          <strong>${esc(r.name)}</strong>
+          <div style="color:var(--muted);margin-top:4px;">Grid ${esc(r.size)}</div>
         </div>
       `).join('');
     }
@@ -607,33 +644,130 @@
       state.grid = list[i].grid;
       showScreen('view3d');
     }
+
+    function setTargetFilter(val, el) {
+      state.targetFilter = val;
+      document.getElementById('targetNameLabel').textContent = val;
+      document.querySelectorAll('.target-chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderNearbyList();
+    }
+
+    function startNearbyScan() {
+      discoveredBt = {};
+      const status = document.getElementById('nearbyStatus');
+      if (window.AndroidBT && window.AndroidBT.getPairedDevices) {
+        try {
+          const paired = JSON.parse(window.AndroidBT.getPairedDevices());
+          paired.forEach(d => { discoveredBt[d.address] = d; });
+        } catch (_) {}
+      }
+      renderNearbyList();
+      if (window.AndroidBT && window.AndroidBT.startScan) {
+        const ok = window.AndroidBT.startScan();
+        status.textContent = ok ? 'Scanning nearby Bluetooth devices...' : 'Enable Bluetooth & grant scan permission';
+      } else {
+        status.textContent = 'Bridge unavailable (preview mode)';
+      }
+    }
+
+    function renderNearbyList() {
+      const box = document.getElementById('nearbyList');
+      if (!box) return;
+      const items = Object.values(discoveredBt).filter(d => {
+        if (state.targetFilter === 'ALL') return true;
+        return String(d.name || '').toUpperCase().includes(state.targetFilter.toUpperCase());
+      });
+      if (!items.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:12px;">No matching devices found yet. Try "All Devices".</p>';
+        return;
+      }
+      box.innerHTML = items.map(d => {
+        const name = jsStr(d.name || 'BT Device');
+        const addr = jsStr(d.address || '');
+        return `
+          <div class="device-item">
+            <div>
+              <strong>${esc(name)}</strong><br>
+              <small style="color:var(--muted);">${esc(addr)}${d.bonded ? ' • Paired' : ''}</small>
+            </div>
+            <button class="btn btn-solid" style="padding:8px 14px;" onclick="connectBT('${addr}','${name}')">Connect</button>
+          </div>
+        `;
+      }).join('');
+    }
+
     function refreshDevices() {
       const box = document.getElementById('devicesList');
-      let devices = [{ name: 'GLAVNIY G10', address: '00:21:13:00:00:00' }];
+      let devices = [];
       if (window.AndroidBT && window.AndroidBT.getPairedDevices) {
         try { devices = JSON.parse(window.AndroidBT.getPairedDevices()); } catch (_) {}
       }
-      box.innerHTML = devices.map(d => `
-        <div class="device-item">
-          <div><strong>${d.name}</strong><br><small style="color:var(--muted);">${d.address}</small></div>
-          <button class="btn btn-solid" style="padding:8px 14px;" onclick="connectBT('${d.address}','${d.name}')">Connect</button>
-        </div>
-      `).join('');
+      if (!devices.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:12px;">No paired devices found. Open Settings to scan.</p>';
+        return;
+      }
+      box.innerHTML = devices.map(d => {
+        const name = jsStr(d.name || 'BT Device');
+        const addr = jsStr(d.address || '');
+        return `
+          <div class="device-item">
+            <div><strong>${esc(name)}</strong><br><small style="color:var(--muted);">${esc(addr)}</small></div>
+            <button class="btn btn-solid" style="padding:8px 14px;" onclick="connectBT('${addr}','${name}')">Connect</button>
+          </div>
+        `;
+      }).join('');
     }
+
     function quickConnect() {
       refreshDevices();
       showScreen('devices');
     }
+
     function connectBT(addr, name) {
-      if (window.AndroidBT && window.AndroidBT.connect) window.AndroidBT.connect(addr);
-      document.getElementById('btStatus').textContent = 'Connected: ' + name;
-      document.getElementById('connSub').textContent = 'CONNECTED';
-      document.getElementById('btBar').classList.add('on');
+      if (window.AndroidBT && window.AndroidBT.stopScan) {
+        try { window.AndroidBT.stopScan(); } catch (_) {}
+      }
+      const cleanName = jsStr(name || 'BT Device');
+      if (window.AndroidBT && window.AndroidBT.connect) {
+        window.AndroidBT.connect(addr, cleanName);
+      }
+      document.getElementById('btStatus').textContent = 'Connecting: ' + cleanName + '...';
+      const sub = document.getElementById('connSub');
+      if (sub) sub.textContent = 'CONNECTING...';
+      const st = document.getElementById('nearbyStatus');
+      if (st) st.textContent = 'Connecting to ' + cleanName + '...';
     }
+
+    window.onBtDeviceFound = function(name, address, bonded) {
+      discoveredBt[address] = { name, address, bonded };
+      renderNearbyList();
+    };
+    window.onBtScanFinished = function() {
+      const s = document.getElementById('nearbyStatus');
+      if (s) s.textContent = 'Scan finished (' + Object.keys(discoveredBt).length + ' found)';
+    };
+    window.onBtConnected = function(name, address) {
+      document.getElementById('btStatus').textContent = 'Connected: ' + name;
+      const sub = document.getElementById('connSub');
+      const bar = document.getElementById('btBar');
+      if (sub) sub.textContent = 'CONNECTED';
+      if (bar) bar.classList.add('on');
+      const st = document.getElementById('nearbyStatus');
+      if (st) st.textContent = 'Connected to ' + name + ' (' + address + ')';
+    };
+    window.onBtDisconnected = function(name) {
+      document.getElementById('btStatus').textContent = 'BT: Disconnected (' + name + ')';
+      const bar = document.getElementById('btBar');
+      if (bar) bar.classList.remove('on');
+      const st = document.getElementById('nearbyStatus');
+      if (st) st.textContent = 'Connection failed. Pair in Android Bluetooth settings if needed.';
+    };
     window.onSerialData = function(line) {
       const num = parseFloat(String(line).trim());
       if (!Number.isNaN(num)) applyReading(num);
     };
+
     setInterval(() => {
       if (!state.streaming) return;
       if (window.AndroidBT && window.AndroidBT.isConnected && window.AndroidBT.isConnected()) return;
