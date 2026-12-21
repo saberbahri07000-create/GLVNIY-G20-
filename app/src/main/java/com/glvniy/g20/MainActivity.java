@@ -6,6 +6,10 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -34,6 +38,34 @@ public class MainActivity extends AppCompatActivity {
     private BluetoothSocket btSocket;
     private OutputStream btOut;
     private volatile boolean connected = false;
+    private boolean receiverRegistered = false;
+
+    private final BroadcastReceiver discoveryReceiver = new BroadcastReceiver() {
+        @SuppressLint("MissingPermission")
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (BluetoothDevice.ACTION_FOUND.equals(action)) {
+                BluetoothDevice dev = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if (dev == null || dev.getAddress() == null) return;
+                String name = dev.getName() != null ? dev.getName() : "Unknown BT";
+                String addr = dev.getAddress();
+                boolean bonded = dev.getBondState() == BluetoothDevice.BOND_BONDED;
+                String js = String.format(
+                        "if(window.onBtDeviceFound)window.onBtDeviceFound('%s','%s',%s);",
+                        escapeJs(name), escapeJs(addr), bonded ? "true" : "false"
+                );
+                runOnUiThread(() -> webView.evaluateJavascript(js, null));
+            } else if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(action)) {
+                runOnUiThread(() -> webView.evaluateJavascript(
+                        "if(window.onBtScanFinished)window.onBtScanFinished();", null));
+            }
+        }
+    };
+
+    private String escapeJs(String s) {
+        return s.replace("\\", "\\\\").replace("'", "\\'");
+    }
 
     @SuppressLint({"SetJavaScriptEnabled", "MissingPermission"})
     @Override
@@ -60,14 +92,24 @@ public class MainActivity extends AppCompatActivity {
         BluetoothManager mgr = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
         btAdapter = mgr != null ? mgr.getAdapter() : BluetoothAdapter.getDefaultAdapter();
 
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(BluetoothDevice.ACTION_FOUND);
+        filter.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(discoveryReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(discoveryReceiver, filter);
+        }
+        receiverRegistered = true;
+
         requestBtPermissionsIfNeeded();
         webView.loadUrl("file:///android_asset/index.html");
     }
 
     private void requestBtPermissionsIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
-                    != PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                    || ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(
                         this,
                         new String[]{
@@ -77,6 +119,13 @@ public class MainActivity extends AppCompatActivity {
                         REQ_BT
                 );
             }
+        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
+                    REQ_BT
+            );
         }
     }
 
@@ -91,8 +140,9 @@ public class MainActivity extends AppCompatActivity {
         Set<BluetoothDevice> bonded = btAdapter.getBondedDevices();
         if (bonded == null) return;
         for (BluetoothDevice d : bonded) {
-            if (d.getName() != null && d.getName().equalsIgnoreCase(TARGET_BT_NAME)) {
-                connectToAddress(d.getAddress(), d.getName());
+            String n = d.getName();
+            if (n != null && (n.equalsIgnoreCase(TARGET_BT_NAME) || n.toUpperCase().contains("G10"))) {
+                connectToAddress(d.getAddress(), n);
                 break;
             }
         }
@@ -110,21 +160,23 @@ public class MainActivity extends AppCompatActivity {
                 btOut = btSocket.getOutputStream();
                 connected = true;
 
-                final String safeName = name.replace("'", "\\'");
+                final String safeName = escapeJs(name);
                 runOnUiThread(() -> webView.evaluateJavascript(
-                        "document.getElementById('btStatus').textContent='Connected: " + safeName + "';", null));
+                        "if(window.onBtConnected)window.onBtConnected('" + safeName + "','" + escapeJs(address) + "');",
+                        null));
 
                 BufferedReader reader = new BufferedReader(new InputStreamReader(btSocket.getInputStream()));
                 String line;
                 while (connected && (line = reader.readLine()) != null) {
-                    final String clean = line.replace("'", "\\'");
+                    final String clean = escapeJs(line);
                     runOnUiThread(() -> webView.evaluateJavascript(
                             "if(window.onSerialData)window.onSerialData('" + clean + "');", null));
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
                 connected = false;
                 runOnUiThread(() -> webView.evaluateJavascript(
-                        "document.getElementById('btStatus').textContent='BT: Disconnected (GLAVNIY G10)';", null));
+                        "if(window.onBtDisconnected)window.onBtDisconnected('" + escapeJs(name) + "');",
+                        null));
             }
         }).start();
     }
@@ -142,6 +194,7 @@ public class MainActivity extends AppCompatActivity {
                     JSONObject obj = new JSONObject();
                     obj.put("name", d.getName() != null ? d.getName() : "BT Device");
                     obj.put("address", d.getAddress());
+                    obj.put("bonded", true);
                     arr.put(obj);
                 } catch (Exception ignored) {
                 }
@@ -149,9 +202,39 @@ public class MainActivity extends AppCompatActivity {
             return arr.toString();
         }
 
+        @SuppressLint("MissingPermission")
         @JavascriptInterface
-        public void connect(final String address) {
-            connectToAddress(address, TARGET_BT_NAME);
+        public boolean startScan() {
+            requestBtPermissionsIfNeeded();
+            if (btAdapter == null || !btAdapter.isEnabled()) return false;
+            try {
+                if (btAdapter.isDiscovering()) btAdapter.cancelDiscovery();
+                return btAdapter.startDiscovery();
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        @JavascriptInterface
+        public void stopScan() {
+            try {
+                if (btAdapter != null && btAdapter.isDiscovering()) btAdapter.cancelDiscovery();
+            } catch (Exception ignored) {
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        @JavascriptInterface
+        public void connect(final String address, final String name) {
+            try {
+                BluetoothDevice dev = btAdapter.getRemoteDevice(address);
+                if (dev.getBondState() == BluetoothDevice.BOND_NONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                    dev.createBond();
+                }
+            } catch (Exception ignored) {
+            }
+            connectToAddress(address, name != null && !name.isEmpty() ? name : TARGET_BT_NAME);
         }
 
         @JavascriptInterface
@@ -184,6 +267,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         closeSocket();
+        if (receiverRegistered) {
+            try {
+                unregisterReceiver(discoveryReceiver);
+            } catch (Exception ignored) {
+            }
+            receiverRegistered = false;
+        }
         super.onDestroy();
     }
 }
